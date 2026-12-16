@@ -7,8 +7,8 @@ const FOREST = "#44583D";
 let width = 0;
 let height = 0;
 let flakes = [];
-let grain = [];
-let edgeGrain = [];
+let forestGrain = [];
+let surfaceGrain = [];
 
 function random(min, max) {
   return Math.random() * (max - min) + min;
@@ -32,29 +32,43 @@ function makeFlakes() {
 }
 
 function makeGrain() {
-  grain = [];
-  edgeGrain = [];
-  const amount = Math.round((width * height) / 900);
+  forestGrain = [];
+  surfaceGrain = [];
+
+  // Green grains rise above the forest edge and become denser below it.
+  const amount = Math.round(width * 95);
 
   for (let i = 0; i < amount; i++) {
     const x = random(0, width);
-    const y = random(forestLine(x) - 35, height);
+    const y = forestLine(x) + random(-48, 48);
+    const distance = y - forestLine(x);
 
-    grain.push({
+    const density = Math.max(0.035, Math.min(1, (distance + 48) / 96));
+    if (Math.random() > density) continue;
+
+    const shade = Math.max(0, Math.min(1, (distance + 48) / 145));
+
+    forestGrain.push({
       x,
       y,
-      radius: random(0.25, 1.1),
-      opacity: random(0.025, 0.17)
+      radius: random(0.25, 1.15),
+      shade,
+      opacity: random(0.12, 0.72)
     });
   }
 
-  for (let i = 0; i < width * 0.42; i++) {
+  // Very fine, pale grains remain visible inside the forest surface.
+  const textureAmount = Math.round((width * height) / 95);
+
+  for (let i = 0; i < textureAmount; i++) {
     const x = random(0, width);
-    edgeGrain.push({
+    const y = random(forestLine(x) + 22, height);
+
+    surfaceGrain.push({
       x,
-      y: forestLine(x) + random(-13, 17),
-      radius: random(0.3, 1.1),
-      opacity: random(0.08, 0.42)
+      y,
+      radius: random(0.2, 0.85),
+      opacity: random(0.025, 0.13)
     });
   }
 }
@@ -79,39 +93,30 @@ function drawBase() {
   ctx.fillStyle = SNOW;
   ctx.fillRect(0, 0, width, height);
 
-  // The forest is one simple diagonal shape.
+  // The solid forest begins below the grain transition.
   ctx.beginPath();
-  ctx.moveTo(0, forestLine(0));
-  ctx.lineTo(width, forestLine(width));
+  ctx.moveTo(0, forestLine(0) + 38);
+  ctx.lineTo(width, forestLine(width) + 38);
   ctx.lineTo(width, height);
   ctx.lineTo(0, height);
   ctx.closePath();
   ctx.fillStyle = FOREST;
   ctx.fill();
 
-  // Soft airbrushed snow along the edge.
-  const steps = 80;
-  for (let i = 0; i < steps; i++) {
-    const x = (i / (steps - 1)) * width;
-    const y = forestLine(x);
-    const gradient = ctx.createRadialGradient(x, y, 0, x, y, 34);
-    gradient.addColorStop(0, "rgba(232, 224, 224, 0.42)");
-    gradient.addColorStop(0.38, "rgba(232, 224, 224, 0.18)");
-    gradient.addColorStop(1, "rgba(232, 224, 224, 0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(x - 35, y - 35, 70, 70);
-  }
+  // The edge is made only from grains, never from blur or a gradient.
+  for (const dot of forestGrain) {
+    const green = Math.round(68 + (111 - 68) * (1 - dot.shade));
+    const red = Math.round(68 + (dot.shade * 0));
+    const blue = Math.round(61 + (dot.shade * 0));
 
-  // Fine grain keeps the surface close to the original image.
-  for (const dot of grain) {
     ctx.beginPath();
     ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(232, 224, 224, ${dot.opacity})`;
+    ctx.fillStyle = `rgba(${green}, ${red}, ${blue}, ${dot.opacity})`;
     ctx.fill();
   }
 
-  // Fixed snow grains soften the diagonal boundary without flickering.
-  for (const dot of edgeGrain) {
+  // Subtle surface grain.
+  for (const dot of surfaceGrain) {
     ctx.beginPath();
     ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(232, 224, 224, ${dot.opacity})`;
