@@ -25,7 +25,8 @@ body {
   background: var(--snow);
 }
 
-#scene {
+#artwork,
+#snow {
   position: absolute;
   inset: 0;
   display: block;
@@ -33,3 +34,4 @@ body {
   height: 100%;
 }
 
+#snow {\n  pointer-events: none;\n}\n\n
