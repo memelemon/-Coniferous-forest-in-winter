@@ -105,9 +105,9 @@ function drawBase() {
 
   // The edge is made only from grains, never from blur or a gradient.
   for (const dot of forestGrain) {
-    const green = Math.round(68 + (111 - 68) * (1 - dot.shade));
-    const red = Math.round(68 + (dot.shade * 0));
-    const blue = Math.round(61 + (dot.shade * 0));
+    const red = Math.round(105 + (68 - 105) * dot.shade);
+    const green = Math.round(115 + (88 - 115) * dot.shade);
+    const blue = Math.round(101 + (61 - 101) * dot.shade);
 
     ctx.beginPath();
     ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
