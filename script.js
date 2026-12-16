@@ -8,6 +8,7 @@ let width = 0;
 let height = 0;
 let flakes = [];
 let grain = [];
+let edgeGrain = [];
 
 function random(min, max) {
   return Math.random() * (max - min) + min;
@@ -32,6 +33,7 @@ function makeFlakes() {
 
 function makeGrain() {
   grain = [];
+  edgeGrain = [];
   const amount = Math.round((width * height) / 900);
 
   for (let i = 0; i < amount; i++) {
@@ -43,6 +45,16 @@ function makeGrain() {
       y,
       radius: random(0.25, 1.1),
       opacity: random(0.025, 0.17)
+    });
+  }
+
+  for (let i = 0; i < width * 0.42; i++) {
+    const x = random(0, width);
+    edgeGrain.push({
+      x,
+      y: forestLine(x) + random(-13, 17),
+      radius: random(0.3, 1.1),
+      opacity: random(0.08, 0.42)
     });
   }
 }
@@ -98,13 +110,11 @@ function drawBase() {
     ctx.fill();
   }
 
-  // A few tiny snow grains soften the diagonal boundary.
-  for (let i = 0; i < width * 0.42; i++) {
-    const x = random(0, width);
-    const y = forestLine(x) + random(-13, 17);
+  // Fixed snow grains soften the diagonal boundary without flickering.
+  for (const dot of edgeGrain) {
     ctx.beginPath();
-    ctx.arc(x, y, random(0.3, 1.1), 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(232, 224, 224, ${random(0.08, 0.42)})`;
+    ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(232, 224, 224, ${dot.opacity})`;
     ctx.fill();
   }
 }
