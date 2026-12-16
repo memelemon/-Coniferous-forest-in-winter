@@ -33,24 +33,3 @@ body {
   height: 100%;
 }
 
-.signature {
-  position: absolute;
-  top: 20px;
-  right: 22px;
-  color: #393433;
-  font-family: "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
-  font-size: clamp(20px, 3.5vw, 42px);
-  font-stretch: condensed;
-  font-weight: 700;
-  letter-spacing: -0.07em;
-  line-height: 1;
-  white-space: nowrap;
-  user-select: none;
-}
-
-@media (max-width: 600px) {
-  .signature {
-    top: 16px;
-    right: 16px;
-  }
-}
