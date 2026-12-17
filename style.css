@@ -1,6 +1,6 @@
 :root {
-  --snow: #E8E0E0;
-  --forest: #44583D;
+  --snow: #E8E2E0;
+  --forest: #4A583E;
 }
 
 * {
@@ -34,4 +34,6 @@ body {
   height: 100%;
 }
 
-#snow {\n  pointer-events: none;\n}\n\n
+#snow {
+  pointer-events: none;
+}
