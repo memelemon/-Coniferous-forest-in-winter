@@ -102,15 +102,22 @@ function clampByte(value) {
 }
 
 function makeFlakes() {
-  const amount = Math.max(55, Math.round((width * height) / 18000));
-  flakes = Array.from({ length: amount }, () => ({
-    x: random(0, width),
-    y: random(0, height),
-    radius: random(0.35, 1.15),
-    speed: random(0.22, 0.75),
-    drift: random(-0.15, 0.15),
-    opacity: random(0.22, 0.62)
-  }));
+  // Dense snowfall: many fine flakes, with a smaller number of
+  // larger foreground flakes to give the snowfall depth.
+  const amount = Math.min(1800, Math.max(420, Math.round((width * height) / 2600)));
+
+  flakes = Array.from({ length: amount }, () => {
+    const depth = Math.random();
+
+    return {
+      x: random(0, width),
+      y: random(0, height),
+      radius: depth < 0.72 ? random(0.35, 1.05) : random(1.05, 2.0),
+      speed: depth < 0.72 ? random(0.35, 0.9) : random(0.8, 1.65),
+      drift: random(-0.28, 0.28),
+      opacity: depth < 0.72 ? random(0.28, 0.58) : random(0.48, 0.82)
+    };
+  });
 }
 
 function drawSnow(timestamp) {
@@ -120,7 +127,7 @@ function drawSnow(timestamp) {
     snowCtx.clearRect(0, 0, width, height);
 
     for (const flake of flakes) {
-      flake.x += flake.drift;
+      flake.x += flake.drift + Math.sin(flake.y * 0.008 + flake.x * 0.01) * 0.12;
       flake.y += flake.speed;
 
       if (flake.y > height + 3) {
