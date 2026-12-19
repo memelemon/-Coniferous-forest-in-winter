@@ -62,25 +62,19 @@ function renderGrain() {
       const i = (py * pixelWidth + px) * 4;
       let r, g, b;
 
-      if (pForest > 0.5) {
-        const depth = clamp(belowEdge / (height * 0.58));
-        const edgeLight = 1 - smoothstep(0, height * 0.34, Math.max(0, belowEdge));
-        const horizontalShade = 1 - 0.16 * (x / width);
-        const light = clamp(0.18 + edgeLight * 0.72 + (1 - depth) * 0.10);
-        const shade = clamp((0.72 + 0.28 * horizontalShade) * (0.72 + 0.28 * depth));
+      const depth = clamp(belowEdge / (height * 0.58));
+      const edgeLight = 1 - smoothstep(0, height * 0.34, Math.max(0, belowEdge));
+      const horizontalShade = 1 - 0.16 * (x / width);
+      const light = clamp(0.18 + edgeLight * 0.72 + (1 - depth) * 0.10);
+      const shade = clamp((0.72 + 0.28 * horizontalShade) * (0.72 + 0.28 * depth));
 
-        // A continuous tonal blend replaces isolated random dark pixels.
-        const tone = mix(FOREST_DARK[0], FOREST_LIGHT[0], light * 0.72);
-        const toneG = mix(FOREST_DARK[1], FOREST_LIGHT[1], light * 0.72);
-        const toneB = mix(FOREST_DARK[2], FOREST_LIGHT[2], light * 0.72);
-        r = clampByte(tone * shade);
-        g = clampByte(toneG * shade);
-        b = clampByte(toneB * shade);
-      } else {
-        r = SKY[0];
-        g = SKY[1];
-        b = SKY[2];
-      }
+      // Continuous color blending keeps the forest edge soft without speckled pixels.
+      const forestR = mix(FOREST_DARK[0], FOREST_LIGHT[0], light * 0.72) * shade;
+      const forestG = mix(FOREST_DARK[1], FOREST_LIGHT[1], light * 0.72) * shade;
+      const forestB = mix(FOREST_DARK[2], FOREST_LIGHT[2], light * 0.72) * shade;
+      r = clampByte(mix(SKY[0], forestR, pForest));
+      g = clampByte(mix(SKY[1], forestG, pForest));
+      b = clampByte(mix(SKY[2], forestB, pForest));
 
       data[i] = r;
       data[i + 1] = g;
