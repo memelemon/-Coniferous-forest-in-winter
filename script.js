@@ -48,6 +48,8 @@ function renderGrain() {
   const pixelHeight = artwork.height;
   const image = art.createImageData(pixelWidth, pixelHeight);
   const data = image.data;
+
+  // Restore the original fine pixel grain and soft stippled forest edge.
   const fade = height * 0.18;
 
   for (let py = 0; py < pixelHeight; py++) {
@@ -55,26 +57,34 @@ function renderGrain() {
 
     for (let px = 0; px < pixelWidth; px++) {
       const x = (px + 0.5) / dpr;
-      const belowEdge = y - forestLine(x);
+      const edge = forestLine(x);
+      const belowEdge = y - edge;
       const normalized = clamp((belowEdge + fade) / fade);
       const pForest = Math.pow(normalized, 3);
 
       const i = (py * pixelWidth + px) * 4;
       let r, g, b;
 
-      const depth = clamp(belowEdge / (height * 0.58));
-      const edgeLight = 1 - smoothstep(0, height * 0.34, Math.max(0, belowEdge));
-      const horizontalShade = 1 - 0.16 * (x / width);
-      const light = clamp(0.18 + edgeLight * 0.72 + (1 - depth) * 0.10);
-      const shade = clamp((0.72 + 0.28 * horizontalShade) * (0.72 + 0.28 * depth));
+      if (Math.random() < pForest) {
+        const depth = clamp(belowEdge / (height * 0.58));
+        const edgeLight = 1 - smoothstep(0, height * 0.34, Math.max(0, belowEdge));
+        const horizontalShade = 1 - 0.16 * (x / width);
+        const light = clamp(0.18 + edgeLight * 0.72 + (1 - depth) * 0.10);
+        const shade = clamp((0.72 + 0.28 * horizontalShade) * (0.72 + 0.28 * depth));
 
-      // Continuous color blending keeps the forest edge soft without speckled pixels.
-      const forestR = mix(FOREST_DARK[0], FOREST_LIGHT[0], light * 0.72) * shade;
-      const forestG = mix(FOREST_DARK[1], FOREST_LIGHT[1], light * 0.72) * shade;
-      const forestB = mix(FOREST_DARK[2], FOREST_LIGHT[2], light * 0.72) * shade;
-      r = clampByte(mix(SKY[0], forestR, pForest));
-      g = clampByte(mix(SKY[1], forestG, pForest));
-      b = clampByte(mix(SKY[2], forestB, pForest));
+        // Keep the tonal structure, but use one continuous green tone:
+        // grain comes from fine brightness variation, not dark speckles.
+        const blend = light * 0.72;
+        const grain = random(-3.2, 3.2);
+        r = clampByte(mix(FOREST_DARK[0], FOREST_LIGHT[0], blend) * shade + grain);
+        g = clampByte(mix(FOREST_DARK[1], FOREST_LIGHT[1], blend) * shade + grain);
+        b = clampByte(mix(FOREST_DARK[2], FOREST_LIGHT[2], blend) * shade + grain);
+      } else {
+        const skyNoise = random(-1.5, 1.5);
+        r = clampByte(SKY[0] + skyNoise);
+        g = clampByte(SKY[1] + skyNoise);
+        b = clampByte(SKY[2] + skyNoise);
+      }
 
       data[i] = r;
       data[i + 1] = g;
