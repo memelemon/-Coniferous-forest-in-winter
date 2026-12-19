@@ -37,3 +37,25 @@ body {
 #snow {
   pointer-events: none;
 }
+
+
+.artist-mark {
+  position: absolute;
+  z-index: 2;
+  top: clamp(16px, 2.5vw, 30px);
+  right: clamp(16px, 2.5vw, 30px);
+  display: block;
+  width: clamp(104px, 12vw, 156px);
+  height: auto;
+  opacity: .88;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 600px) {
+  .artist-mark {
+    top: 16px;
+    right: 16px;
+    width: 104px;
+  }
+}
